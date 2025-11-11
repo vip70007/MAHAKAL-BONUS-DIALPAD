@@ -1,0 +1,200 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MAHAKAL Dialpad Bonus Game (400x400)</title>
+  <style>
+    :root{--bg:#0b0b0c;--panel:#0f1113;--accent:#ff6b2c;--glow:0 0 18px rgba(255,107,44,0.35);--soft:#212427}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#050506 0%, #0a0a0b 100%);font-family:system-ui,Segoe UI,Roboto,'Noto Sans',sans-serif;color:#fff}
+    .wrap{width:400px;height:400px;margin:18px auto;border-radius:14px;background:linear-gradient(180deg,#0f1113 0%, #121417 100%);box-shadow:0 10px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);position:relative;padding:14px;overflow:hidden}
+
+    header{display:flex;align-items:center;gap:10px}
+    .logo{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#ff8a3c,#ff3b3b);display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:0.8px;color:#fff;box-shadow:var(--glow)}
+    .title{font-size:14px;font-weight:700}
+    .subtitle{font-size:11px;color:#b9b9b9}
+
+    .top-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+    .mobileBox{background:linear-gradient(180deg,#0b0b0d,#0d0d0f);padding:10px;border-radius:10px;width:60%;box-shadow:inset 0 -3px 10px rgba(0,0,0,0.6)}
+    .mobileBox input{width:100%;background:transparent;border:none;color:#fff;font-size:16px;letter-spacing:2px;outline:none}
+
+    .bonusBox{background:linear-gradient(180deg,#1b1510,#2a1712);padding:10px;border-radius:10px;width:36%;text-align:center}
+    .bonusBox .label{font-size:11px;color:#ffdcbf}
+    .bonusAmt{font-size:20px;font-weight:800;margin-top:4px}
+
+    .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .key{border-radius:12px;padding:12px 0;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none;box-shadow:0 6px 14px rgba(0,0,0,0.6);transition:transform .08s ease, box-shadow .12s}
+    .key:active{transform:scale(.97)}
+    .key.glow{box-shadow:0 0 26px rgba(255,255,255,0.22), 0 8px 14px rgba(0,0,0,0.6)}
+
+    /* Unique colors for keys */
+    .key[data-num="1"]{background:linear-gradient(180deg,#ff4d4d,#b30000)}
+    .key[data-num="2"]{background:linear-gradient(180deg,#ff9933,#cc6600)}
+    .key[data-num="3"]{background:linear-gradient(180deg,#ffff66,#cccc00);color:#111}
+    .key[data-num="4"]{background:linear-gradient(180deg,#66ff66,#009900);color:#111}
+    .key[data-num="5"]{background:linear-gradient(180deg,#33ccff,#0066cc)}
+    .key[data-num="6"]{background:linear-gradient(180deg,#9966ff,#4b0082)}
+    .key[data-num="7"]{background:linear-gradient(180deg,#ff66b2,#cc0066)}
+    .key[data-num="8"]{background:linear-gradient(180deg,#66ffff,#009999);color:#111}
+    .key[data-num="9"]{background:linear-gradient(180deg,#ff9966,#cc5200)}
+    .key[data-num="0"]{background:linear-gradient(180deg,#999999,#333333)}
+
+    .key.disabled{opacity:0.35;cursor:not-allowed}
+
+    .zero-wrap{grid-column:2/3}
+
+    .footer{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+    .submitBtn{background:linear-gradient(90deg,#ff8a3c,#ff3b3b);padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;box-shadow:var(--glow);border:none}
+    .submitBtn:disabled{opacity:0.45;cursor:not-allowed;box-shadow:none}
+
+    .countdown{font-size:13px;color:#ffdcbf}
+
+    .pop{position:absolute;left:50%;transform:translateX(-50%);top:72px;background:linear-gradient(90deg,#fff6e8,#fff1e2);color:#111;padding:6px 12px;border-radius:18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,0.5);pointer-events:none;opacity:0;transition:all .45s cubic-bezier(.2,.9,.2,1)}
+    .pop.show{opacity:1;top:52px}
+
+    @media(max-width:420px){.wrap{transform:scale(.95)}}
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="MAHAKAL Dialpad Bonus Game">
+    <header>
+      <div class="logo">MA</div>
+      <div>
+        <div class="title">MAHAKAL Bonus Dialpad</div>
+        <div class="subtitle">Press digits → earn random bonuses</div>
+      </div>
+    </header>
+
+    <div class="top-row">
+      <div class="mobileBox">
+        <input id="mobileInput" placeholder="Enter mobile (press dialpad)" maxlength="10" readonly aria-readonly="true" />
+      </div>
+      <div class="bonusBox">
+        <div class="label">Total Bonus</div>
+        <div id="bonusAmt" class="bonusAmt">₹0</div>
+      </div>
+    </div>
+
+    <div class="pad" id="pad"></div>
+
+    <div class="footer">
+      <button id="submitBtn" class="submitBtn" disabled>SUBMIT</button>
+      <div class="countdown" id="countdown">Not locked</div>
+    </div>
+
+    <div class="pop" id="pop">+₹0</div>
+    <audio id="clickSound" src="click.mp3" preload="auto"></audio>
+  </div>
+
+  <script>
+    (function(){
+      const BONUSES = [5,10,20,25,50];
+      const STORAGE_KEY = 'mahakal_dialpad_state_v1';
+      const LOCK_DAYS = 7;
+      const padEl = document.getElementById('pad');
+      const mobileInput = document.getElementById('mobileInput');
+      const bonusAmt = document.getElementById('bonusAmt');
+      const submitBtn = document.getElementById('submitBtn');
+      const countdownEl = document.getElementById('countdown');
+      const pop = document.getElementById('pop');
+      const clickSound = document.getElementById('clickSound');
+
+      let state = {mobile:'',total:0,lockedUntil:null,revealed:false};
+
+      function playClick(){
+        clickSound.currentTime = 0;
+        clickSound.play().catch(()=>{});
+      }
+
+      function chime(){playClick();}
+
+      function saveState(){localStorage.setItem(STORAGE_KEY, JSON.stringify(state));}
+      function loadState(){try{const v = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(v) state = Object.assign(state, v);}catch(e){} }
+
+      function render(){
+        mobileInput.value = state.mobile;
+        bonusAmt.textContent = '₹' + state.total;
+        const locked = isLocked();
+        submitBtn.disabled = locked || state.mobile.length !== 10;
+        const padButtons = document.querySelectorAll('.key');
+        padButtons.forEach(b=>{locked ? b.classList.add('disabled') : b.classList.remove('disabled');});
+        countdownEl.textContent = locked ? 'Locked until ' + new Date(state.lockedUntil).toLocaleString() : 'Not locked';
+      }
+
+      function isLocked(){return state.lockedUntil && Date.now() < state.lockedUntil}
+
+      function makePad(){
+        const order = [1,2,3,4,5,6,7,8,9,'_','0','_'];
+        padEl.innerHTML = '';
+        order.forEach(k=>{
+          const el = document.createElement('div');
+          el.className = 'key';
+          if(k === '_'){ el.style.visibility = 'hidden'; padEl.appendChild(el); return; }
+          el.textContent = k;
+          el.dataset.num = k;
+          if(k === 0 || k === '0') el.classList.add('zero-wrap');
+          el.setAttribute('role','button');
+          el.tabIndex = 0;
+          el.addEventListener('click', ()=>onKeyPress(String(k)));
+          el.addEventListener('keydown', ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault(); onKeyPress(String(k));}});
+          padEl.appendChild(el);
+        });
+      }
+
+      function onKeyPress(digit){
+        if(isLocked()) return;
+        if(state.mobile.length >= 10) return;
+        state.mobile += digit;
+        const bonus = BONUSES[Math.floor(Math.random()*BONUSES.length)];
+        state.total += bonus;
+        showPop('+' + '₹' + bonus);
+        playClick();
+        highlightKey(digit);
+        saveState(); render();
+      }
+
+      function highlightKey(d){
+        const keys = Array.from(document.querySelectorAll('.key')).filter(k=>k.textContent === d);
+        keys.forEach(k=>{k.classList.add('glow'); setTimeout(()=>k.classList.remove('glow'),300)});
+      }
+
+      let popTimer=null;
+      function showPop(text){
+        pop.textContent = text;
+        pop.classList.add('show');
+        if(popTimer) clearTimeout(popTimer);
+        popTimer = setTimeout(()=>{pop.classList.remove('show')},900);
+      }
+
+      function onSubmit(){
+        if(state.mobile.length !== 10) return alert('Please enter 10-digit mobile number.');
+        state.lockedUntil = Date.now() + LOCK_DAYS * 24 * 60 * 60 * 1000;
+        state.revealed = true;
+        saveState();
+        showPop('Final ₹' + state.total);
+        playClick();
+        render();
+      }
+
+      function startTicker(){
+        setInterval(()=>{
+          if(state.lockedUntil){
+            const now = Date.now();
+            if(now >= state.lockedUntil){
+              state.lockedUntil = null;
+              saveState();
+            }
+            render();
+          }
+        },5000);
+      }
+
+      window.M_reset=function(){localStorage.removeItem(STORAGE_KEY); state={mobile:'',total:0,lockedUntil:null,revealed:false}; render();}
+
+      loadState(); makePad(); submitBtn.addEventListener('click', onSubmit); render(); startTicker();
+      window.addEventListener('keydown', e=>{if(e.key==='Backspace'){if(isLocked())return;if(state.mobile.length>0){state.mobile=state.mobile.slice(0,-1);saveState();render();playClick();}}});
+      if(state.revealed){showPop('Final ₹'+state.total);}
+    })();
+  </script>
+</body>
+</html>
